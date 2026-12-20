@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バイト給料計算ツール｜シフトから月給と年収の壁まで無料で計算</title>
+<meta name="description" content="アルバイトのシフト（日付・開始・終了・休憩・時給）を入れるだけで、給料の合計・今月の見込み・深夜割増・年収の壁までの残り額を無料で計算。登録不要、データはブラウザ内にだけ保存され外部に送信されません。">
+<link rel="canonical" href="https://nebourocket.github.io/shift-salary/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="バイト給料計算ツール｜シフトから月給と年収の壁まで無料で計算">
+<meta property="og:description" content="シフトを入れるだけで給料合計と年収の壁までの残りがわかる無料ツール。登録不要・データは端末内だけに保存。">
+<meta property="og:url" content="https://nebourocket.github.io/shift-salary/">
+<meta property="og:image" content="https://nebourocket.github.io/shift-salary/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="バイト給料計算ツール｜シフトから月給と年収の壁まで無料で計算">
+<meta name="twitter:description" content="シフトを入れるだけで給料合計と年収の壁までの残りがわかる無料ツール。登録不要・データは端末内だけに保存。">
+<meta name="twitter:image" content="https://nebourocket.github.io/shift-salary/og.svg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"バイト給料計算ツール","url":"https://nebourocket.github.io/shift-salary/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"アルバイトのシフトから給料合計・深夜割増・年収の壁までの残り額を無料で計算できるツール。データはブラウザ内にだけ保存されます。"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"バイトの給料はどう計算しますか？","acceptedAnswer":{"@type":"Answer","text":"（終了時刻−開始時刻−休憩時間）で実働時間を出し、時給を掛けます。22時から翌5時の深夜時間と1日8時間を超えた時間には、それぞれ25%の割増を加える設定もできます。"}},
+{"@type":"Question","name":"深夜割増は何時から何時までですか？","acceptedAnswer":{"@type":"Answer","text":"一般に22時から翌5時までの労働には25%以上の深夜割増が付きます。このツールでは深夜時間帯に重なった分へ25%を加えて計算します。実際の支給は勤務先の規定を確認してください。"}},
+{"@type":"Question","name":"年収の壁までの残りはどう見ますか？","acceptedAnswer":{"@type":"Answer","text":"自分で設定した年収の目安（上限）から、登録したシフトの給料合計を引いた残り額と、時給換算であと何時間働けるかを表示します。税金や扶養の基準は制度改正で変わるため、最新の基準を確認して上限を設定してください。"}},
+{"@type":"Question","name":"登録や料金は必要ですか？","acceptedAnswer":{"@type":"Answer","text":"登録は不要で、31件までのシフト登録と給料計算は無料です。無制限登録・CSV出力・勤務先別と月別の集計は、買い切り500円のPro版で解放されます。"}},
+{"@type":"Question","name":"入力したデータはどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"データはこの端末のブラウザ内（localStorage）にだけ保存され、外部に送信されません。JSONファイルへのエクスポートと読み込みもできます。"}}
+]}
+</script>
+<style>
+:root{--bg:#f7f4ec;--card:#fffdf7;--ink:#22303a;--muted:#5d6b74;--accent:#0e7c86;--accent2:#e4572e;--line:#e3dcc9;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{padding:2.2rem 1rem 1rem;text-align:center}
+h1{font-size:clamp(1.5rem,5vw,2.3rem);margin:.2rem 0}
+.lead{color:var(--muted);max-width:44rem;margin:0 auto}
+main{max-width:56rem;margin:0 auto;padding:0 1rem 3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;margin:1rem 0;box-shadow:0 2px 10px rgba(34,48,58,.05)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;text-align:center}
+.totals .num{font-size:1.55rem;font-weight:800;color:var(--accent)}
+.totals .lbl{color:var(--muted);font-size:.85rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:.2rem}
+input,select,button{font:inherit;padding:.6rem .7rem;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{background:var(--accent);color:#fff;border:none;cursor:pointer;font-weight:700}
+button.secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+button.danger{background:#fff;color:var(--accent2);border:1px solid var(--accent2);padding:.3rem .6rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:.5rem .35rem;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right}
+.bar{height:16px;background:#eee5d2;border-radius:8px;overflow:hidden;margin:.4rem 0}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.over>i{background:var(--accent2)}
+.notice{background:#eef6f6;border:1px solid #cfe6e6;border-radius:12px;padding:.8rem 1rem;font-size:.92rem}
+.warn{background:#fdf1ea;border:1px solid #f3d3c2;border-radius:12px;padding:.8rem 1rem;font-size:.92rem}
+.pro{border:2px solid var(--accent2)}
+small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:2rem 1rem;font-size:.9rem}
+a{color:var(--accent)}
+h2{margin-top:2rem}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+<p><small>無料・登録不要・データは端末内だけ</small></p>
+<h1>バイト給料計算ツール</h1>
+<p class="lead">アルバイトのシフトを入れるだけで、<strong>給料の合計・今月の見込み・深夜割増</strong>と、<strong>年収の壁（自分で決める上限）までの残り額</strong>がわかります。「今月いくらになる？」「あと何時間働ける？」をシフト表からそのまま計算する無料ツールです。</p>
+</header>
+<main>
+<section class="card" aria-label="合計">
+<div class="totals">
+<div><div class="num" id="totalPay">¥0</div><div class="lbl">登録シフトの給料合計</div></div>
+<div><div class="num" id="monthPay">¥0</div><div class="lbl">今月の給料（登録分）</div></div>
+<div><div class="num" id="totalHours">0時間</div><div class="lbl">実働時間の合計</div></div>
+<div><div class="num" id="remainPay">—</div><div class="lbl">年収の目安までの残り</div></div>
+</div>
+<div class="bar" id="wallBar"><i style="width:0%"></i></div>
+<p><small id="wallNote">年収の目安を設定すると、残り額と「あと何時間働けるか」が表示されます。</small></p>
+</section>
+
+<section class="card" aria-label="設定">
+<h2 style="margin-top:0">設定</h2>
+<form id="settingsForm">
+<label class="f">基本の時給（円）<input id="sWage" type="number" min="0" max="100000" step="1" value="1100"></label>
+<label class="f">年収の目安・上限（円）<input id="sCap" type="number" min="0" max="100000000" step="1000" value="1030000"></label>
+<label class="f">深夜割増（22時〜翌5時・25%）
+<select id="sNight"><option value="1">計算する</option><option value="0">計算しない</option></select></label>
+<label class="f">残業割増（1日8時間超・25%）
+<select id="sOver"><option value="1">計算する</option><option value="0">計算しない</option></select></label>
+<button type="submit">設定を保存</button>
+</form>
+<p><small>税金・扶養・社会保険の基準（いわゆる年収の壁）は制度改正で変わります。最新の基準を確認したうえで、自分の上限を設定してください。このツールは目安の計算用で、給与明細の金額を保証するものではありません。</small></p>
+</section>
+
+<section class="card" aria-label="シフトを追加">
+<h2 style="margin-top:0">シフトを追加</h2>
+<form id="addForm">
+<label class="f">日付<input id="fDate" type="date" required></label>
+<label class="f">開始<input id="fStart" type="time" required value="17:00"></label>
+<label class="f">終了<input id="fEnd" type="time" required value="22:00"></label>
+<label class="f">休憩（分）<input id="fBreak" type="number" min="0" max="720" step="5" value="0"></label>
+<label class="f">時給（円）<input id="fWage" type="number" min="0" max="100000" step="1" required></label>
+<label class="f">交通費（円・任意）<input id="fTrans" type="number" min="0" max="100000" step="1" value="0"></label>
+<label class="f">勤務先（任意）<input id="fPlace" type="text" maxlength="40" placeholder="例：カフェ"></label>
+<button type="submit">追加する</button>
+</form>
+<p><small id="limitNote">無料版は31件まで登録できます。終了が開始より早い場合は翌日までの勤務として計算します（深夜シフト対応）。</small></p>
+</section>
+
+<section class="card" aria-label="一覧">
+<h2 style="margin-top:0">シフト一覧（日付順）</h2>
+<div class="scroll" id="listWrap"><p><small>まだ登録がありません。上のフォームから追加してみてください。</small></p></div>
+<div id="proWrap"></div>
+<p>
+<button class="secondary" id="exportBtn" type="button">JSONでエクスポート</button>
+<label class="secondary" style="display:inline-block;padding:.6rem .8rem;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;cursor:pointer">JSONを読み込む<input id="importFile" type="file" accept="application/json" hidden></label>
+<button class="secondary" id="csvBtn" type="button">CSV出力（Pro）</button>
+</p>
+</section>
+
+<section class="card pro" aria-label="Pro版">
+<h2 style="margin-top:0">Pro版（買い切り500円）</h2>
+<ul>
+<li>シフト登録が無制限（無料版は31件まで）</li>
+<li>CSV出力で表計算ソフトへ取り込み</li>
+<li>勤務先別の集計（掛け持ちの内訳）</li>
+<li>月別の集計（月ごとの給料・時間）</li>
+</ul>
+<p><a href="https://buy.stripe.com/bJe00ca12esn9l6cw0aR203" target="_blank" rel="noopener" style="display:inline-block;background:#635bff;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:bold">Pro版を購入する（買い切り500円・Stripe）</a></p>
+<p class="warn">購入後、ライセンスキーを手動で発行して、決済時に入力されたメールアドレスへお送りします（通常1〜2日以内）。届いたキーを下の欄に入力するとPro版が有効になります。</p>
+<p>
+<input id="licenseInput" type="text" placeholder="ライセンスキー" size="32" aria-label="ライセンスキー">
+<button id="licenseBtn" type="button">キーを確認</button>
+<span id="licenseMsg" role="status"></span>
+</p>
+</section>
+
+<article class="card">
+<h2 style="margin-top:0">バイト給料の計算方法</h2>
+<p>基本は「実働時間 × 時給」です。実働時間は、終了時刻から開始時刻を引いて休憩時間を除いた時間です。たとえば17時から22時まで休憩なしで時給1,100円なら、5時間 × 1,100円 ＝ 5,500円になります。</p>
+<h2>深夜割増と残業割増</h2>
+<p>22時から翌5時までの労働には、一般に25%以上の深夜割増が付きます。また1日8時間を超えた労働には25%以上の残業割増が付きます。このツールでは設定でオンにすると、深夜時間帯に重なった分と8時間を超えた分にそれぞれ25%を加えます。休憩の取り方や割増の細かい扱いは勤務先ごとに違うため、実際の支給額は給与明細と勤務先の規定で確認してください。なお、このツールでは休憩は深夜時間帯以外から引くものとして概算しています。</p>
+<h2>年収の壁とシフトの入れ方</h2>
+<p>扶養や税金、社会保険の基準を超えないように働きたい場合は、まず自分の上限額を決め、登録済みシフトの合計との差を見ながらシフトを足すのが確実です。このツールでは上限までの残り額と、基本時給であと何時間働けるかを表示します。基準額は制度改正で変わることがあるので、最新の情報を確認して上限を設定してください。交通費の扱いも基準によって異なる場合があります。</p>
+<h2>よくある質問</h2>
+<h3>バイトの給料はどう計算しますか？</h3>
+<p>（終了時刻−開始時刻−休憩時間）で実働時間を出し、時給を掛けます。22時から翌5時の深夜時間と1日8時間を超えた時間には、それぞれ25%の割増を加える設定もできます。</p>
+<h3>深夜割増は何時から何時までですか？</h3>
+<p>一般に22時から翌5時までの労働には25%以上の深夜割増が付きます。このツールでは深夜時間帯に重なった分へ25%を加えて計算します。実際の支給は勤務先の規定を確認してください。</p>
+<h3>年収の壁までの残りはどう見ますか？</h3>
+<p>自分で設定した年収の目安（上限）から、登録したシフトの給料合計を引いた残り額と、時給換算であと何時間働けるかを表示します。税金や扶養の基準は制度改正で変わるため、最新の基準を確認して上限を設定してください。</p>
+<h3>登録や料金は必要ですか？</h3>
+<p>登録は不要で、31件までのシフト登録と給料計算は無料です。無制限登録・CSV出力・勤務先別と月別の集計は、買い切り500円のPro版で解放されます。</p>
+<h3>入力したデータはどこに保存されますか？</h3>
+<p>データはこの端末のブラウザ内（localStorage）にだけ保存され、外部に送信されません。JSONファイルへのエクスポートと読み込みもできます。</p>
+</article>
+
+<p class="notice">プライバシー：データはこの端末のブラウザ内にだけ保存され、外部に送信されません。アカウント登録も解析タグもありません。機種変更のときはJSONエクスポート／読み込みで移行できます。</p>
+
+<nav class="card" aria-label="ほかのツール">
+<h2 style="margin-top:0">ほかの無料ツール・読みもの</h2>
+<ul>
+<li><a href="https://nebourocket.github.io/subscription-audit/">サブスク棚卸し</a>：サブスクの年間コストを計算</li>
+<li><a href="https://nebourocket.github.io/exercise-search/">筋トレ種目サーチ（Exercise Search）</a>：1,781種目を名前・部位・器具で検索</li>
+<li><a href="https://nebourocket.github.io/nebourocket_blog/">ブログ「少なく持って、深く進む」</a></li>
+<li><a href="https://note.com/nebourocket">note（寝坊ロケット）</a></li>
+<li><a href="https://nebourocket.github.io/">プロフィール（寝坊ロケット／nebourocket）</a></li>
+</ul>
+</nav>
+</main>
+<footer>バイト給料計算ツール by 寝坊ロケット（nebourocket）</footer>
+<script>
+"use strict";
+var STORAGE_KEY="shift-salary-v1";
+var SETTINGS_KEY="shift-salary-settings-v1";
+var LICENSE_KEY="shift-salary-license";
+var FREE_LIMIT=31;
+var shifts=[];
+var settings={wage:1100,cap:1030000,night:1,over:1};
+var isPro=false;
+function yen(n){return "¥"+Math.round(n).toLocaleString("ja-JP");}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(shifts));localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){}}
+function validShift(s){
+ return s&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&/^\d{2}:\d{2}$/.test(s.start)&&/^\d{2}:\d{2}$/.test(s.end)
+  &&isFinite(s.breakMin)&&s.breakMin>=0&&s.breakMin<=720
+  &&isFinite(s.wage)&&s.wage>=0&&s.wage<=100000
+  &&isFinite(s.trans)&&s.trans>=0&&s.trans<=100000
+  &&typeof s.place==="string";
+}
+function load(){
+ try{var raw=localStorage.getItem(STORAGE_KEY);if(raw){var p=JSON.parse(raw);if(Array.isArray(p))shifts=p.filter(validShift);}}catch(e){}
+ try{var rs=localStorage.getItem(SETTINGS_KEY);if(rs){var q=JSON.parse(rs);if(q&&isFinite(q.wage)&&isFinite(q.cap))settings={wage:q.wage,cap:q.cap,night:q.night?1:0,over:q.over?1:0};}}catch(e){}
+}
+function toMin(t){var a=t.split(":");return Number(a[0])*60+Number(a[1]);}
+/* Night minutes (22:00-29:00 i.e. 5:00 next day) overlapped by [start,end) in minutes from 0:00 of the shift date; end may exceed 1440. */
+function nightMinutes(start,end){
+ var total=0;
+ [[0,300],[1320,1740],[2760,3180]].forEach(function(w){
+  var lo=Math.max(start,w[0]),hi=Math.min(end,w[1]);
+  if(hi>lo)total+=hi-lo;
+ });
+ return total;
+}
+function calc(s){
+ var start=toMin(s.start),end=toMin(s.end);
+ if(end<=start)end+=1440;
+ var gross=end-start;
+ var paid=Math.max(0,gross-s.breakMin);
+ var night=nightMinutes(start,end);
+ /* Approximation: break is taken outside night hours first. */
+ var nightPaid=Math.min(night,paid);
+ var overPaid=Math.max(0,paid-480);
+ var premiumMin=0;
+ if(settings.night)premiumMin+=0.25*nightPaid;
+ if(settings.over)premiumMin+=0.25*overPaid;
+ var pay=s.wage/60*(paid+premiumMin)+s.trans;
+ return{paid:paid,nightPaid:nightPaid,overPaid:overPaid,pay:pay};
+}
+function hoursLabel(min){
+ var h=Math.floor(min/60),m=Math.round(min%60);
+ if(m===60){h+=1;m=0;}
+ return h+"時間"+(m?m+"分":"");
+}
+function el(tag,text){var e=document.createElement(tag);if(text!=null)e.textContent=text;return e;}
+function render(){
+ var sorted=shifts.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.start<b.start?-1:1);});
+ var total=0,totalMin=0,monthTotal=0;
+ var now=new Date();
+ var ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ sorted.forEach(function(s){var c=calc(s);total+=c.pay;totalMin+=c.paid;if(s.date.slice(0,7)===ym)monthTotal+=c.pay;});
+ document.getElementById("totalPay").textContent=yen(total);
+ document.getElementById("monthPay").textContent=yen(monthTotal);
+ document.getElementById("totalHours").textContent=hoursLabel(totalMin);
+ var cap=settings.cap;
+ var remainEl=document.getElementById("remainPay");
+ var bar=document.getElementById("wallBar");
+ var note=document.getElementById("wallNote");
+ if(cap>0){
+  var remain=cap-total;
+  remainEl.textContent=yen(remain);
+  var pct=Math.min(100,Math.round(total/cap*100));
+  bar.firstChild.style.width=pct+"%";
+  bar.className="bar"+(remain<0?" over":"");
+  note.textContent=remain>=0
+   ?"年収の目安 "+yen(cap)+" に対して現在 "+yen(total)+"（"+pct+"%）。残り "+yen(remain)+(settings.wage>0?"、基本時給 "+yen(settings.wage)+" ならあと約 "+hoursLabel(remain/settings.wage*60)+" 働けます。":"。")
+   :"年収の目安 "+yen(cap)+" を "+yen(-remain)+" 超えています。基準の確認とシフト調整をおすすめします。";
+ }else{
+  remainEl.textContent="—";bar.firstChild.style.width="0%";
+  note.textContent="年収の目安を設定すると、残り額と「あと何時間働けるか」が表示されます。";
+ }
+ document.getElementById("limitNote").textContent=isPro
+  ?"Pro版：登録は無制限です。終了が開始より早い場合は翌日までの勤務として計算します。"
+  :"無料版は31件まで登録できます（現在"+shifts.length+"件）。終了が開始より早い場合は翌日までの勤務として計算します（深夜シフト対応）。";
+ var wrap=document.getElementById("listWrap");wrap.textContent="";
+ if(!sorted.length){
+  var p=el("p");p.appendChild(el("small","まだ登録がありません。上のフォームから追加してみてください。"));wrap.appendChild(p);
+ }else{
+  var table=el("table"),thead=el("thead"),htr=el("tr");
+  ["日付","勤務先","時間","実働","時給","給料",""].forEach(function(t,i){var th=el("th",t);if(i>=3&&i<=5)th.className="r";htr.appendChild(th);});
+  thead.appendChild(htr);table.appendChild(thead);
+  var tbody=el("tbody");
+  sorted.forEach(function(s){
+   var c=calc(s),tr=el("tr");
+   tr.appendChild(el("td",s.date));
+   tr.appendChild(el("td",s.place||"—"));
+   tr.appendChild(el("td",s.start+"〜"+s.end+(s.breakMin?"（休憩"+s.breakMin+"分）":"")));
+   var td1=el("td",hoursLabel(c.paid));td1.className="r";tr.appendChild(td1);
+   var td2=el("td",yen(s.wage));td2.className="r";tr.appendChild(td2);
+   var td3=el("td",yen(c.pay));td3.className="r";tr.appendChild(td3);
+   var td4=el("td"),btn=el("button","削除");btn.type="button";btn.className="danger";
+   btn.addEventListener("click",function(){shifts=shifts.filter(function(x){return x!==s;});save();render();});
+   td4.appendChild(btn);tr.appendChild(td4);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);wrap.appendChild(table);
+ }
+ var proWrap=document.getElementById("proWrap");proWrap.textContent="";
+ if(isPro&&sorted.length){
+  [["勤務先別",function(s){return s.place||"（未設定）";}],["月別",function(s){return s.date.slice(0,7);}]].forEach(function(pair){
+   var groups={};
+   sorted.forEach(function(s){var k=pair[1](s),c=calc(s);if(!groups[k])groups[k]={pay:0,min:0,count:0};groups[k].pay+=c.pay;groups[k].min+=c.paid;groups[k].count+=1;});
+   proWrap.appendChild(el("h3",pair[0]+"の集計（Pro）"));
+   var t=el("table"),tb=el("tbody");
+   Object.keys(groups).sort().forEach(function(k){
+    var g=groups[k],tr=el("tr");
+    tr.appendChild(el("td",k));tr.appendChild(el("td",g.count+"回"));
+    var a=el("td",hoursLabel(g.min));a.className="r";tr.appendChild(a);
+    var b=el("td",yen(g.pay));b.className="r";tr.appendChild(b);
+    tb.appendChild(tr);
+   });
+   t.appendChild(tb);proWrap.appendChild(t);
+  });
+ }
+}
+function applySettingsToForm(){
+ document.getElementById("sWage").value=settings.wage;
+ document.getElementById("sCap").value=settings.cap;
+ document.getElementById("sNight").value=String(settings.night);
+ document.getElementById("sOver").value=String(settings.over);
+ document.getElementById("fWage").value=settings.wage;
+}
+document.getElementById("settingsForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ settings={
+  wage:Math.max(0,Number(document.getElementById("sWage").value)||0),
+  cap:Math.max(0,Number(document.getElementById("sCap").value)||0),
+  night:document.getElementById("sNight").value==="1"?1:0,
+  over:document.getElementById("sOver").value==="1"?1:0
+ };
+ save();applySettingsToForm();render();
+});
+document.getElementById("addForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ if(!isPro&&shifts.length>=FREE_LIMIT){alert("無料版は31件までです。Pro版で無制限になります。");return;}
+ var s={
+  date:document.getElementById("fDate").value,
+  start:document.getElementById("fStart").value,
+  end:document.getElementById("fEnd").value,
+  breakMin:Number(document.getElementById("fBreak").value)||0,
+  wage:Number(document.getElementById("fWage").value),
+  trans:Number(document.getElementById("fTrans").value)||0,
+  place:document.getElementById("fPlace").value.trim().slice(0,40)
+ };
+ if(!validShift(s)){alert("入力を確認してください。");return;}
+ shifts.push(s);save();render();
+});
+function download(filename,text,type){
+ var blob=new Blob([text],{type:type});var url=URL.createObjectURL(blob);
+ var a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+document.getElementById("exportBtn").addEventListener("click",function(){
+ download("shift-salary.json",JSON.stringify({settings:settings,shifts:shifts},null,2),"application/json");
+});
+document.getElementById("importFile").addEventListener("change",function(ev){
+ var file=ev.target.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   var p=JSON.parse(String(reader.result));
+   var list=Array.isArray(p)?p:p.shifts;
+   if(!Array.isArray(list))throw new Error("bad");
+   shifts=list.filter(validShift).map(function(s){return{date:s.date,start:s.start,end:s.end,breakMin:s.breakMin,wage:s.wage,trans:s.trans,place:String(s.place).slice(0,40)};});
+   if(p&&p.settings&&isFinite(p.settings.wage)&&isFinite(p.settings.cap)){
+    settings={wage:p.settings.wage,cap:p.settings.cap,night:p.settings.night?1:0,over:p.settings.over?1:0};
+   }
+   save();applySettingsToForm();render();alert(shifts.length+"件を読み込みました。");
+  }catch(e){alert("読み込めませんでした。JSONファイルを確認してください。");}
+ };
+ reader.readAsText(file);ev.target.value="";
+});
+document.getElementById("csvBtn").addEventListener("click",function(){
+ if(!isPro){alert("CSV出力はPro版の機能です。");return;}
+ var rows=[["日付","勤務先","開始","終了","休憩分","実働分","時給","交通費","給料"]];
+ shifts.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(s){
+  var c=calc(s);
+  rows.push([s.date,s.place,s.start,s.end,s.breakMin,c.paid,s.wage,s.trans,Math.round(c.pay)]);
+ });
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+ download("shift-salary.csv","﻿"+csv,"text/csv");
+});
+/* License key verification (browser-only, signed keys).
+   Format: SS.<base64url payload>.<base64url ECDSA P-256 signature> */
+var LICENSE_PUBLIC_KEY_JWK={"kty":"EC","x":"ds4UdKGI9sYm8vBF6O9A5Egbdd4g5swneicQ4LXHZmk","y":"bMOuoiRKBXFiRa8oAzVJ9yJe7_6fwAQ5-XaiE9OUHGc","crv":"P-256"};
+function b64urlToBytes(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var bin=atob(t);var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function verifyLicense(key){
+ return new Promise(function(resolve){
+  if(!window.crypto||!crypto.subtle){resolve(false);return;}
+  var parts=String(key).trim().split(".");
+  if(parts.length!==3||parts[0]!=="SS"){resolve(false);return;}
+  var payload,sig;
+  try{payload=b64urlToBytes(parts[1]);sig=b64urlToBytes(parts[2]);}catch(e){resolve(false);return;}
+  crypto.subtle.importKey("jwk",LICENSE_PUBLIC_KEY_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"])
+   .then(function(pub){return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pub,sig,payload);})
+   .then(function(ok){
+     if(!ok){resolve(false);return;}
+     try{var data=JSON.parse(new TextDecoder().decode(payload));resolve(data&&data.app==="shift-salary"&&data.plan==="pro");}
+     catch(e){resolve(false);}
+   }).catch(function(){resolve(false);});
+ });
+}
+document.getElementById("licenseBtn").addEventListener("click",function(){
+ var key=document.getElementById("licenseInput").value;
+ var msg=document.getElementById("licenseMsg");
+ verifyLicense(key).then(function(ok){
+  if(ok){isPro=true;try{localStorage.setItem(LICENSE_KEY,key.trim());}catch(e){}msg.textContent="Pro版が有効になりました。";render();}
+  else{msg.textContent="キーが確認できませんでした。";}
+ });
+});
+load();applySettingsToForm();
+(function(){var d=new Date();document.getElementById("fDate").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
+render();
+try{verifyLicense(localStorage.getItem(LICENSE_KEY)||"").then(function(ok){if(ok){isPro=true;render();document.getElementById("licenseMsg").textContent="Pro版が有効です。";}});}catch(e){}
+</script>
+</body>
+</html>
