@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://nebourocket.github.io/shift-salary/sitemap.xml
+Sitemap: https://nebourocket.is-a.dev/shift-salary/sitemap.xml

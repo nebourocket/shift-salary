@@ -2,7 +2,7 @@
 
 アルバイトのシフト（日付・開始・終了・休憩・時給・交通費・勤務先）を登録するだけで、給料の合計・今月の見込み・実働時間と、自分で設定した年収の目安（上限）までの残り額・あと何時間働けるかを計算できる無料Webツールです。
 
-公開URL: https://nebourocket.github.io/shift-salary/
+公開URL: https://nebourocket.is-a.dev/shift-salary/
 
 ## 使い方
 
